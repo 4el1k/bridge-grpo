@@ -1,0 +1,7 @@
+# Residual controller u_theta on top of the frozen image bridge.
+name: unet_small_zero
+kind: unet
+inputs: [x, x1_hat, t]          # x1_hat is the endpoint already predicted by the frozen drift
+channels: 16
+multipliers: [1, 2, 2]
+output_init: zero               # u = 0 at start: the controlled bridge equals the base bridge

@@ -38,10 +38,13 @@ IMPLEMENTATIONS: dict[str, dict[str, Implementation]] = {
         "sigmoid_surrogate": Implementation(
             "bridge_grpo.rewards.tilt:SigmoidSurrogate", "stub", _NOTEBOOK, "preprint 9, action 4"
         ),
+        "ink_threshold": Implementation(
+            "bridge_grpo.rewards.ink:InkThreshold", "implemented", ref="experiment 08"
+        ),
     },
     "method": {
         "bridge_grpo": Implementation(
-            "bridge_grpo.methods.bridge_grpo:BridgeGRPO", "stub", _NOTEBOOK, "preprint 3.2"
+            "bridge_grpo.methods.bridge_grpo:BridgeGRPO", "implemented", _NOTEBOOK, "preprint 3.2"
         ),
         "adjoint_matching": Implementation(
             "bridge_grpo.methods.adjoint_matching:AdjointMatching",

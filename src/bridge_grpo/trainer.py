@@ -1,6 +1,8 @@
 """Training and evaluation loop of one run.
 
-Not ported yet. Outline, following sections 3 and 5 of the preprint; the code lives in
+Image bridges (``bridge.kind: image_bridge_matching``) run in ``bridge_grpo.image_trainer``.
+
+The 2-D loop is not ported yet. Outline, following sections 3 and 5 of the preprint; the code lives in
 ``notebooks/Bridge_GRPO_AM_comparison.ipynb``:
 
 1. Seed everything and set ``torch.set_num_threads(train.torch_threads)``.
@@ -31,4 +33,8 @@ _GUIDANCE = (
 
 def run(run: RunSpec, repo_root: Path, command: str) -> Path:
     """Train and evaluate ``run``; return its results directory."""
+    if run.bridge["kind"] == "image_bridge_matching":
+        from bridge_grpo import image_trainer
+
+        return image_trainer.run(run, repo_root, command)
     raise NotImplementedError(_GUIDANCE)

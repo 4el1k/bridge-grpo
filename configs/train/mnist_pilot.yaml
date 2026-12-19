@@ -1,0 +1,13 @@
+# Training protocol of the image pilot.
+name: mnist_pilot
+n_starts: 128                   # starts per iteration over all GPUs
+group_size: 8                   # G rollouts per start -> 1024 trajectories per iteration
+iterations: 400
+updates_per_batch: 2
+optimizer:
+  name: adam
+  lr: 0.0005
+grad_norm_clip: 1.0
+device: auto                    # cuda, then mps, then cpu
+reproducibility:
+  determinism: stochastic

@@ -20,5 +20,8 @@ data/checkpoints/*
 *.pt
 *.zip
 
+# Datasets downloaded on first use
+data/mnist/
+
 # Figures produced by runs; the four webp files of the preprint are tracked.
 figures/generated/

@@ -1,0 +1,9 @@
+# Evaluation protocol of the image pilot, on source digits of the MNIST test split.
+name: mnist_pilot
+n_test_starts: 256
+rollouts_per_start: 16
+reference_rollouts: 1024        # base rollouts per start: p(x0) = P(R = 1 | x0) gives J* in closed form
+validation: {every_iterations: 20, n_rollouts_per_start: 4}   # same test starts, fixed noise
+seed: 1042
+grid_columns: 16
+metrics: [success, kl, J, se_J, eta, is_target, success_and_target, border_ink, distance, frechet_to_tilt]

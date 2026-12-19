@@ -6,7 +6,7 @@ The commands follow the ARS experiment-agent lifecycle (plan -> run -> validate)
     run        train and evaluate the runs of an experiment (``--dry-run`` only lists them)
     validate   compare two run directories and write ``validation_report.md``
     reference  compute the numerical reference (chain tilt / PDE tilt)     [stub]
-    pretrain   pretrain the base DSBM and write ``base.pt``                [stub]
+    pretrain   pretrain the base bridge and write its checkpoint (image bridges; 2-D is a stub)
 
 Exit codes: 0 success, 1 configuration or file error, 2 nothing executed because
 implementations are still stubs.
@@ -155,8 +155,14 @@ def cmd_reference(args: argparse.Namespace) -> int:
 
 
 def cmd_pretrain(args: argparse.Namespace) -> int:
-    ConfigStore(args.config_root).get("bridge", args.config)
-    return _refuse("pretrain", args.config, PRETRAIN_SOURCE)
+    store = ConfigStore(args.config_root)
+    config = store.get("bridge", args.config)
+    if config["kind"] != "image_bridge_matching":
+        return _refuse("pretrain", args.config, PRETRAIN_SOURCE)
+    from bridge_grpo.bridges import image_bridge
+
+    print(f"done: {image_bridge.pretrain(config, store.repo_root)}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -192,7 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     reference = add("reference", "compute the numerical reference [stub]", cmd_reference)
     reference.add_argument("--solver", required=True)
-    pretrain = add("pretrain", "pretrain the base bridge [stub]", cmd_pretrain)
+    pretrain = add("pretrain", "pretrain the base bridge (image bridges only)", cmd_pretrain)
     pretrain.add_argument("--config", required=True, help="bridge config name")
     return parser
 

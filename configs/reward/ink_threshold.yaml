@@ -1,0 +1,5 @@
+# Binary reward: R(x) = 1 if the mean ink of the image exceeds the threshold, else 0.
+name: ink_threshold
+kind: ink_threshold
+differentiable: false           # grad R = 0 almost everywhere
+threshold: 0.13                 # mean of (x + 1) / 2 over the pixels; 21% of base samples from train starts pass

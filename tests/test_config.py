@@ -24,7 +24,7 @@ class ConfigTest(unittest.TestCase):
 
     def test_every_experiment_resolves_and_has_a_plan(self):
         experiments = self.store.table("experiment")
-        self.assertEqual(len(experiments), 7)
+        self.assertEqual(len(experiments), 9)
         for name in experiments:
             spec, runs = load_experiment(self.store, name)
             self.assertEqual(spec["name"], name)
@@ -69,11 +69,11 @@ class RegistryTest(unittest.TestCase):
         for group, entries in IMPLEMENTATIONS.items():
             for name, entry in entries.items():
                 self.assertIn(entry.status, STATUSES)
-                if entry.status == "stub":
-                    load(group, name)
-                else:
+                if entry.status == "planned":
                     with self.assertRaises(NotImplementedError):
                         load(group, name)
+                elif entry.status == "stub":
+                    load(group, name)
 
 
 if __name__ == "__main__":

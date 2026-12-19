@@ -1,0 +1,13 @@
+# Image pilot: Bridge-GRPO with a discontinuous reward on the MNIST bridge "2" -> "3".
+name: 08_mnist_2to3_step
+plan: experiments/08_mnist_2to3_step/plan.md
+status: done
+bridge: mnist_2to3
+controller: unet_small_zero
+reward: ink_threshold
+beta: 0.2
+train: mnist_pilot
+eval: mnist_pilot
+seeds: [42, 43, 44]
+runs:
+  - method: bridge_grpo

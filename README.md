@@ -56,7 +56,9 @@ uv run python scripts/summarize.py --experiment 01_smooth_am_vs_grpo
 | `bridges/dsbm`, `bridges/nets` | заглушка | `notebooks/TSBM_2D_AM_baseline.ipynb` |
 | `bridges/rollout`, `rewards/tilt`, `reference/snis` | заглушка | `notebooks/Bridge_GRPO_AM_comparison.ipynb` |
 | `reference/grid`, `reference/kolmogorov` | заглушка | `notebooks/Bridge_GRPO_Kolmogorov.ipynb` |
-| `methods/bridge_grpo`, `adjoint_matching`, `doob_euler` | заглушка | те же два ноутбука |
+| `methods/bridge_grpo` | работает, покрыто тестами | — |
+| `methods/adjoint_matching`, `doob_euler` | заглушка | те же два ноутбука |
+| `image_trainer`, `bridges/image_bridge`, `bridges/unet`, `rewards/ink`, `distributed`, `profiling` | работает: опыт на картинках, см. [отчёт](experiments/08_mnist_2to3_step/REPORT.md) | — |
 | `ram`, `awm`, `best_of_n`, `smc_steering` | только конфиг (`planned`) | см. `ref` в конфиге метода |
 
 Заглушки не запускались: torch здесь не установлен, код ноутбуков не перенесён. `run` сообщает
