@@ -1,0 +1,12 @@
+# Optimum over the Gaussian policies with covariance h I (Umbrella_RL_2D.md, section 4).
+# PLANNED: a config but no implementation yet (registry status: planned).
+name: gaussian_class
+kind: bellman_gaussian_class
+substeps_per_transition: 1      # one Gaussian action per transition
+grid:
+  n: 200
+  lo: -6.0
+  hi: 6.0
+kernel_truncation_sigmas: 5.0
+boundary: nearest
+outputs: [J_star_class, hit_probability]   # hit_probability: per start, under the optimal policy

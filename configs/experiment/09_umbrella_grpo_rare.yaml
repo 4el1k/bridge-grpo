@@ -1,0 +1,31 @@
+# Entropy bonus on rollouts with a rare terminal reward (Umbrella_RL_2D.md, sections 5-6).
+name: 09_umbrella_grpo_rare
+plan: experiments/09_umbrella_grpo_rare/plan.md
+status: planned
+provenance: Umbrella_RL_2D.md, sections 5-6
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: rare_disk
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, gaussian_class]
+seeds: {start: 42, count: 5}      # draft
+overrides:
+  eval:
+    save_pairwise: true
+    metrics: [reward, kl, J, se_J, hit_rate, reward_queries, transitions, quadrant_probs, train_seconds]
+    validation: {every_iterations: 25, n_starts: 1000, n_rollouts_per_start: 8}   # draft sizes
+runs:
+  - {method: bridge_grpo, label: step, reward: step_quadrant}
+  - {method: umbrella_grpo, label: step_fixed, reward: step_quadrant, overrides: {method: {entropy_bonus: {schedule: constant, anneal_iterations: null}}}}
+  - {method: umbrella_grpo, label: step_annealed, reward: step_quadrant}
+  - {method: bridge_grpo, label: rare}
+  - {method: umbrella_grpo, label: rare_fixed, overrides: {method: {entropy_bonus: {schedule: constant, anneal_iterations: null}}}}
+  - {method: umbrella_grpo, label: rare_annealed}
+  - {method: bridge_grpo, label: discovery, reward: rare_disk_discovery}
+  - {method: umbrella_grpo, label: discovery_fixed, reward: rare_disk_discovery, overrides: {method: {entropy_bonus: {schedule: constant, anneal_iterations: null}}}}
+  - {method: umbrella_grpo, label: discovery_annealed, reward: rare_disk_discovery}
+notes: |
+  Number 08 is taken by 08_model_based_umbrella, which is a local patch and not in this
+  repository. rare_disk_discovery needs a calibrated center before its runs can start.

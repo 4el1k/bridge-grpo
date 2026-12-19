@@ -1,0 +1,10 @@
+# Very rare disk away from the modes of the target (Umbrella_RL_2D.md, section 6, task 3).
+# PLANNED: a config but no implementation yet (registry status: planned).
+# Draft values from the zero-drift toy (Umbrella_RL_2D.md, section 6). Not checked on the bridge.
+name: rare_disk_discovery
+kind: disk_indicator
+differentiable: false
+center: null                    # TODO calibrate on the frozen bridge so that p_base is near p_base_target
+p_base_target: 1.0e-4           # hit probability of the base bridge, averaged over the starts
+radius: 0.35
+success_reward: 15.0            # c

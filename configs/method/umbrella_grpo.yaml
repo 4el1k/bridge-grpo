@@ -1,0 +1,18 @@
+# PLANNED: a config but no implementation yet (registry status: planned).
+# Bridge-GRPO plus a bonus for the entropy of future states (Umbrella_RL_2D.md, section 5).
+name: umbrella_grpo
+family: policy_gradient
+trained: true
+ref: arXiv:2411.14117           # Nuzhin and Brilliantov, Umbrella Reinforcement Learning (2024)
+advantage: loo
+return: regularized_rtg         # as in bridge_grpo; the bonus is added before the baseline
+ppo_clip: 0.2
+state_baseline: none
+entropy_bonus:
+  alpha0: 0.15                  # draft; pilot grid {0.05, 0.15, 0.35}
+  schedule: linear              # constant | linear (alpha0 * max(0, 1 - m / anneal_iterations))
+  anneal_iterations: 400        # draft; of 600, the bonus is zero afterwards
+  density: kde
+  bandwidth: 0.30               # draft; pilot grid {0.15, 0.30}, bridge coordinates
+  density_floor: 1.0e-6         # draft
+  reference_rollouts: 256       # draft; one rollout per start, current policy, no reward query

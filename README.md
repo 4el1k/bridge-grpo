@@ -3,7 +3,8 @@
 KL-регуляризованное дообучение предобученного диффузионного моста под терминальную награду:
 условный экспоненциальный тильт, Bridge-GRPO без градиента награды, бейзлайн Adjoint Matching,
 численный эталон оптимального управления. Постановка, результаты и план — в
-[Bridge_GRPO_preprint.md](Bridge_GRPO_preprint.md).
+[Bridge_GRPO_preprint.md](Bridge_GRPO_preprint.md). Записка об энтропийном бонусе при редкой награде —
+в [Umbrella_RL_2D.md](Umbrella_RL_2D.md).
 
 ## Структура
 
@@ -18,6 +19,7 @@ src/bridge_grpo/        пакет
 configs/                единственный источник параметров запуска (см. configs/README.md)
 experiments/            план ARS code_plan_v1 + результаты на каждый эксперимент (см. experiments/README.md)
 scripts/summarize.py    таблица метрик эксперимента
+scripts/gaussian_class_toy.py   оптимум гауссовских политик на модельной задаче без drift
 tests/                  unittest, torch не нужен
 notebooks/ data/ figures/
 pyproject.toml, uv.lock зависимости (uv)
@@ -58,6 +60,7 @@ uv run python scripts/summarize.py --experiment 01_smooth_am_vs_grpo
 | `reference/grid`, `reference/kolmogorov` | заглушка | `notebooks/Bridge_GRPO_Kolmogorov.ipynb` |
 | `methods/bridge_grpo`, `adjoint_matching`, `doob_euler` | заглушка | те же два ноутбука |
 | `ram`, `awm`, `best_of_n`, `smc_steering` | только конфиг (`planned`) | см. `ref` в конфиге метода |
+| `umbrella_grpo`, `rare_disk`, `rare_disk_discovery`, `gaussian_class` | только конфиг (`planned`) | написать по `Umbrella_RL_2D.md`, раздел 7 |
 
 Заглушки не запускались: torch здесь не установлен, код ноутбуков не перенесён. `run` сообщает
 об этом с кодом 2 и перечисляет, что не перенесено.

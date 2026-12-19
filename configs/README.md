@@ -7,12 +7,12 @@
 |---|---|---|
 | `bridge/` | замороженный мост: маргинали, σ, число шагов N, чекпоинт | `tsbm_toy_8to4` |
 | `controller/` | архитектура остаточного контроллера `u_θ` | `mlp_64x64_zero` |
-| `reward/` | терминальные награды `R(x)` и гладкий суррогат | `smooth_tilt`, `step_quadrant`, `sigmoid_surrogate` |
-| `method/` | оценщики (обучаются) и эталонные политики (только оцениваются) | `bridge_grpo`, `adjoint_matching`, `doob_euler`, плановые `ram`, `awm`, `best_of_n`, `smc_steering` |
+| `reward/` | терминальные награды `R(x)` и гладкий суррогат | `smooth_tilt`, `step_quadrant`, `sigmoid_surrogate`, плановые `rare_disk`, `rare_disk_discovery` |
+| `method/` | оценщики (обучаются) и эталонные политики (только оцениваются) | `bridge_grpo`, `adjoint_matching`, `doob_euler`, плановые `ram`, `awm`, `best_of_n`, `smc_steering`, `umbrella_grpo` |
 | `train/` | бюджет, оптимизатор, протокол обновлений | `paper_pilot` |
 | `eval/` | тестовый протокол и метрики | `paper_pilot` |
-| `reference/` | численный эталон (Chain tilt, PDE tilt) | `chain_tilt`, `pde_tilt` |
-| `experiment/` | матрицы экспериментов: какие запуски входят в эксперимент | `01_…` – `07_…` |
+| `reference/` | численный эталон (Chain tilt, PDE tilt, оптимум гауссовских политик) | `chain_tilt`, `pde_tilt`, плановый `gaussian_class` |
+| `experiment/` | матрицы экспериментов: какие запуски входят в эксперимент | `01_…` – `07_…`, `09_…` |
 
 ## Правила
 

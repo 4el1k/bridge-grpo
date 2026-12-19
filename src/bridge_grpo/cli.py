@@ -38,6 +38,10 @@ def _needed(run: RunSpec) -> list[tuple[str, str, Implementation]]:
     return rows
 
 
+def _source(entry: Implementation) -> str:
+    return f"port from {entry.port_from}" if entry.port_from else f"see {entry.ref}"
+
+
 def _status(run: RunSpec) -> str:
     statuses = {entry.status for _, _, entry in _needed(run)}
     return "implemented" if statuses == {"implemented"} else "/".join(sorted(statuses))
@@ -98,8 +102,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if blockers:
         print("\nnot runnable yet, implementations missing:", file=sys.stderr)
         for entry in sorted(blockers, key=lambda entry: entry.target):
-            print(f"  {entry.target} [{entry.status}] port from {entry.port_from or '(no source recorded)'}",
-                  file=sys.stderr)
+            print(f"  {entry.target} [{entry.status}] {_source(entry)}", file=sys.stderr)
         return 2
 
     from bridge_grpo import trainer
@@ -144,19 +147,19 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0 if result == repro.REPRODUCIBLE else 1
 
 
-def _refuse(kind: str, name: str, port_from: str) -> int:
-    print(f"{kind} '{name}' is not ported yet; port from {port_from}", file=sys.stderr)
+def _refuse(kind: str, name: str, source: str) -> int:
+    print(f"{kind} '{name}' is not available yet; {source}", file=sys.stderr)
     return 2
 
 
 def cmd_reference(args: argparse.Namespace) -> int:
     ConfigStore(args.config_root).get("reference", args.solver)
-    return _refuse("reference", args.solver, implementation("reference", args.solver).port_from)
+    return _refuse("reference", args.solver, _source(implementation("reference", args.solver)))
 
 
 def cmd_pretrain(args: argparse.Namespace) -> int:
     ConfigStore(args.config_root).get("bridge", args.config)
-    return _refuse("pretrain", args.config, PRETRAIN_SOURCE)
+    return _refuse("pretrain", args.config, f"port from {PRETRAIN_SOURCE}")
 
 
 def build_parser() -> argparse.ArgumentParser:

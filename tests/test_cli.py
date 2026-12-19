@@ -50,6 +50,15 @@ class CliTest(ScratchCase):
         self.assertEqual(code, 2)
         self.assertIn("not runnable yet", err)
 
+    def test_missing_implementations_name_their_source(self):
+        code, _, err = call(["run", "--experiment", "09_umbrella_grpo_rare"])
+        self.assertEqual(code, 2)
+        self.assertIn("[planned] see Umbrella_RL_2D.md", err)
+        self.assertIn("[stub] port from notebooks/", err)
+        code, _, err = call(["reference", "--solver", "gaussian_class"])
+        self.assertEqual(code, 2)
+        self.assertIn("see Umbrella_RL_2D.md", err)
+
     def test_errors_are_reported_not_raised(self):
         self.assertEqual(call(["plan", "--experiment", "nope"])[0], 1)
         self.assertEqual(call(["plan", "--experiment", "01_smooth_am_vs_grpo", "--method", "nope"])[0], 1)

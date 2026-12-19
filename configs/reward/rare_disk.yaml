@@ -1,0 +1,8 @@
+# Rare terminal reward R(x) = c 1{|x - center| <= radius} (Umbrella_RL_2D.md, section 2).
+# PLANNED: a config but no implementation yet (registry status: planned).
+name: rare_disk
+kind: disk_indicator
+differentiable: false           # grad R = 0 almost everywhere
+center: [1.4, 1.4]              # upper-right mode of the target
+radius: 0.22
+success_reward: 5.0             # c

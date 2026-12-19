@@ -24,7 +24,7 @@ class ConfigTest(unittest.TestCase):
 
     def test_every_experiment_resolves_and_has_a_plan(self):
         experiments = self.store.table("experiment")
-        self.assertEqual(len(experiments), 7)
+        self.assertEqual(len(experiments), 8)
         for name in experiments:
             spec, runs = load_experiment(self.store, name)
             self.assertEqual(spec["name"], name)
