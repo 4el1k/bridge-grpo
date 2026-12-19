@@ -1,0 +1,17 @@
+# Pilot 1 of the preprint (section 6, Table 1): smooth reward, equal rollout budget.
+name: 01_smooth_am_vs_grpo
+plan: experiments/01_smooth_am_vs_grpo/plan.md
+status: ran_in_notebooks         # planned | running | ran_in_notebooks | done
+provenance: Bridge_GRPO_preprint.md, section 6, Table 1 (seed 42)
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: smooth_tilt
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, pde_tilt]
+seeds: [42]
+runs:
+  - method: doob_euler
+  - method: adjoint_matching
+  - method: bridge_grpo

@@ -1,0 +1,19 @@
+# State-dependent baseline V* = beta log h for the policy gradient (preprint 9, action 5, optional).
+name: 07_state_baseline_vstar
+plan: experiments/07_state_baseline_vstar/plan.md
+status: planned
+provenance: Bridge_GRPO_preprint.md, section 9, first-priority action 5 (optional)
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: step_quadrant             # draft: the reward of section 7.3
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, pde_tilt]
+seeds: [42]
+runs:
+  - method: bridge_grpo
+  - {method: bridge_grpo, label: vstar, overrides: {method: {state_baseline: v_star}}}
+notes: |
+  The cost of precomputing h is accounted for separately; Doob Euler stays the numerical
+  control (preprint 9, action 5).

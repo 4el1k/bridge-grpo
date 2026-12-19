@@ -1,0 +1,22 @@
+# Adjoint Matching on a smooth approximation of the step reward (preprint 9, action 4).
+name: 06_am_sigmoid_surrogate
+plan: experiments/06_am_sigmoid_surrogate/plan.md
+status: planned
+provenance: Bridge_GRPO_preprint.md, section 9, first-priority action 4
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: step_quadrant             # every method is evaluated on the original step reward
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, pde_tilt]
+seeds: [42]
+runs:
+  - method: bridge_grpo
+  - method: doob_euler
+  - {method: adjoint_matching, label: k1, train_reward: sigmoid_surrogate, overrides: {train_reward: {k: 1}}}
+  - {method: adjoint_matching, label: k2, train_reward: sigmoid_surrogate, overrides: {train_reward: {k: 2}}}
+  - {method: adjoint_matching, label: k5, train_reward: sigmoid_surrogate, overrides: {train_reward: {k: 5}}}
+  - {method: adjoint_matching, label: k10, train_reward: sigmoid_surrogate, overrides: {train_reward: {k: 10}}}
+  - {method: adjoint_matching, label: k20, train_reward: sigmoid_surrogate, overrides: {train_reward: {k: 20}}}
+notes: The k grid is a draft; the preprint only says "at different k".

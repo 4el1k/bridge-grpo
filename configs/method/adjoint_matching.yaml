@@ -1,0 +1,6 @@
+# Baseline of the preprint (3.3): discrete lean adjoint, regression of the controller onto g_{n+1}.
+name: adjoint_matching
+family: reward_gradient
+trained: true
+variant: lean_discrete
+requires_reward_gradient: true  # on step_quadrant the gradient is zero a.e.: train on a surrogate

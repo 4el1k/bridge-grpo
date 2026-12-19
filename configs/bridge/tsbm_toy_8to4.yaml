@@ -1,0 +1,27 @@
+# 2D bridge of the TSBM toy experiment (Bridge_GRPO_preprint.md, section 5.1).
+# The geometry was reconstructed from the figure of the paper: these are NOT confirmed
+# author settings.
+name: tsbm_toy_8to4
+kind: dsbm                      # alternating forward/backward drift matching; forward drift frozen
+dim: 2
+diffusion_sigma: 1.0
+n_steps: 40                     # Euler–Maruyama steps N, dt = 1/N
+source:                         # p0: equal mixture of 8 Gaussians on a circle
+  type: ring_gmm
+  n_modes: 8
+  radius: 3.2
+  std: 0.4
+target:                         # p1: 4 Gaussians with equal weights
+  type: gmm
+  order: [lower_left, upper_left, lower_right, upper_right]
+  centers: [[-1.4, -1.4], [-1.4, 1.4], [1.4, -1.4], [1.4, 1.4]]
+  weights: [0.25, 0.25, 0.25, 0.25]
+  cov_diag: 0.30
+  cov_offdiag: 0.07             # |off-diagonal|; the sign pattern per component is not recorded
+drift:
+  hidden: [128, 128]
+  activation: silu
+checkpoint:
+  path: data/checkpoints/base.pt  # written by notebooks/TSBM_2D_AM_baseline.ipynb
+  sha256: null                    # TODO record before publication
+  pretraining_mode: null          # TODO pilot | full: not recorded for the user's checkpoint

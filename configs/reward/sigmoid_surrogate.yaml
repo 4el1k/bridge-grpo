@@ -1,0 +1,6 @@
+# Smooth approximation R_k(x) = sigmoid(k x2) - sigmoid(-k x1) of the quadrant step reward.
+# Training reward only: every method is evaluated on step_quadrant (preprint 9, action 4).
+name: sigmoid_surrogate
+kind: sigmoid_surrogate
+differentiable: true
+k: null                         # set through a run override, e.g. overrides: {train_reward: {k: 5}}

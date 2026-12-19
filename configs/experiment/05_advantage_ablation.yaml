@@ -1,0 +1,25 @@
+# Group size, advantage estimation and beta (preprint 9, action 3).
+name: 05_advantage_ablation
+plan: experiments/05_advantage_ablation/plan.md
+status: planned
+provenance: Bridge_GRPO_preprint.md, section 9, first-priority action 3
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: step_quadrant
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, pde_tilt]
+seeds: [42]
+runs:
+  - method: bridge_grpo          # LOO, G = 8, beta = 1: the method of the preprint
+  - {method: bridge_grpo, label: mean, overrides: {method: {advantage: group_mean}}}
+  - {method: bridge_grpo, label: std, overrides: {method: {advantage: std_normalized}}}
+  - {method: bridge_grpo, label: G4, overrides: {train: {group_size: 4, n_starts: 64}}}
+  - {method: bridge_grpo, label: G16, overrides: {train: {group_size: 16, n_starts: 16}}}
+  - {method: bridge_grpo, label: beta0.5, beta: 0.5}
+  - {method: bridge_grpo, label: beta2, beta: 2.0}
+notes: |
+  One factor at a time around the point of the preprint. The group sizes keep 256
+  trajectories per iteration (n_starts = 256 / G). The beta grid {0.5, 1, 2} is a draft:
+  the preprint does not fix it.

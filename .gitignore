@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Run outputs live in experiments/<name>/results/ and are never overwritten, only added.
+experiments/*/results/
+# Scratch space for tests (kept inside the repository, see AGENTS.md SANDBOX).
+.scratch/
+
+# Checkpoints and archives
+data/checkpoints/*
+!data/checkpoints/README.md
+*.pt
+*.zip
+
+# Figures produced by runs; the four webp files of the preprint are tracked.
+figures/generated/

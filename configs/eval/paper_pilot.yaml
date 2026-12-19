@@ -1,0 +1,15 @@
+# Evaluation protocol of the preprint (section 5.4).
+name: paper_pilot
+provenance: Bridge_GRPO_preprint.md, section 5.4
+n_test_starts: 10000            # common test starts for every method
+rollouts_per_start: 1
+common_random_numbers: true     # noises aligned across methods
+snis:
+  n_starts: 128                 # conditional SNIS of q*(. | x0) and J*
+  n_rollouts: 128
+learning_curve:
+  source: train_batches         # moving average of J on training batches, not a validation curve
+  window: 20
+validation: null                # e.g. {every_iterations: 25, n_starts: 1000, n_rollouts_per_start: 1}
+save_pairwise: false            # experiment 03: per-start J for paired differences
+metrics: [reward, kl, J, se_J, eta, tv_quad, quadrant_probs, train_seconds]

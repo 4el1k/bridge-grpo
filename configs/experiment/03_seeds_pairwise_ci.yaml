@@ -1,0 +1,28 @@
+# Several seeds, a large final sample and paired confidence intervals (preprint 9, action 1).
+name: 03_seeds_pairwise_ci
+plan: experiments/03_seeds_pairwise_ci/plan.md
+status: planned
+provenance: Bridge_GRPO_preprint.md, section 9, first-priority action 1
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: smooth_tilt
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, pde_tilt]
+seeds: {start: 42, count: 5}      # 3-5 seeds in the preprint; 5 is a draft choice
+overrides:
+  eval:
+    n_test_starts: 100000
+    save_pairwise: true
+    validation: {every_iterations: 25, n_starts: 1000, n_rollouts_per_start: 1}
+runs:
+  - method: doob_euler
+  - method: adjoint_matching
+  - method: bridge_grpo
+  - {method: doob_euler, label: step, reward: step_quadrant}
+  - {method: bridge_grpo, label: step, reward: step_quadrant}
+notes: |
+  Validation every 25 iterations is the lower end of the 25-50 interval of the preprint.
+  The comparison at equal wall-clock budget (section 8) is a separate protocol and is not
+  encoded here.

@@ -1,0 +1,11 @@
+# Numerical reference for the continuous problem (preprint 4.1): four substeps per transition.
+name: pde_tilt
+kind: kolmogorov_backward
+substeps_per_transition: 4       # 160 time steps at N = 40
+grid:
+  n: 200
+  lo: -6.0
+  hi: 6.0
+kernel_truncation_sigmas: 5.0
+boundary: nearest
+outputs: [J_star, h, u_star, tilted_marginal, mass_error]   # u_star = grad log h feeds doob_euler

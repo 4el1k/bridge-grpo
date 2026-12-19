@@ -1,0 +1,5 @@
+# Reference policy (preprint 4.1): u = grad log h from the PDE reference; evaluated, not trained.
+name: doob_euler
+family: reference_policy
+trained: false
+field_from: pde_tilt

@@ -1,0 +1,7 @@
+# PLANNED baseline: a config but no implementation yet (registry status: planned).
+# Training-free sequential Monte Carlo steering toward the reward-tilted distribution.
+name: smc_steering
+family: inference_time
+trained: false
+ref: [arXiv:2605.25123, arXiv:2610.02538]   # TRI-TSMC (2026); ENCORE (2026)
+n_particles: null

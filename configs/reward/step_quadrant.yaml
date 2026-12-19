@@ -1,0 +1,9 @@
+# Discontinuous quadrant reward (preprint 5.2): R(x) = 1{x2 > 0} - 1{x1 < 0}.
+name: step_quadrant
+kind: quadrant_step
+differentiable: false           # grad R = 0 almost everywhere
+quadrant_rewards:
+  lower_left: -1.0
+  upper_left: 0.0
+  lower_right: 0.0
+  upper_right: 1.0

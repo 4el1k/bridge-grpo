@@ -1,0 +1,7 @@
+# PLANNED baseline: a config but no implementation yet (registry status: planned).
+# Inference-time search: the naive black-box reference, no training.
+name: best_of_n
+family: inference_time
+trained: false
+ref: arXiv:2501.09732            # Ma et al., Inference-Time Scaling for Diffusion Models (2025)
+n: null                          # candidates per start

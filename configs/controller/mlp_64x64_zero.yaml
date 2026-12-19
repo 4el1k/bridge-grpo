@@ -1,0 +1,7 @@
+# Residual controller u_theta of the preprint (section 5.3), shared by AM and GRPO.
+name: mlp_64x64_zero
+kind: mlp
+inputs: [x, t]                  # 2-D state + time feature
+hidden: [64, 64]
+activation: silu
+output_init: zero               # u = 0 at start: the controlled bridge equals the base bridge

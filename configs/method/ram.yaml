@@ -1,0 +1,9 @@
+# PLANNED baseline: a config but no implementation yet (registry status: planned).
+# Main RAM algorithm: sample an endpoint on-policy, evaluate its reward, analytically
+# re-noise it and regress a reward-corrected target. No reward gradient, no trajectory
+# likelihood. Adaptation to a conditional bridge is not derived.
+name: ram
+family: forward_matching
+trained: true
+variant: main                    # not the one-step "Local RAM" variant
+ref: arXiv:2605.10759            # Bergmeister et al., Reinforce Adjoint Matching (2026)

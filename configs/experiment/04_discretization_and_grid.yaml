@@ -1,0 +1,25 @@
+# Number of Euler steps and grid resolution of the reference (preprint 9, action 2).
+name: 04_discretization_and_grid
+plan: experiments/04_discretization_and_grid/plan.md
+status: planned
+provenance: Bridge_GRPO_preprint.md, section 9, first-priority action 2
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: step_quadrant             # draft: the reward of section 7.3
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, pde_tilt]
+seeds: [42]
+runs:
+  - {method: bridge_grpo, label: N20, overrides: {bridge: {n_steps: 20}}}
+  - {method: bridge_grpo, label: N40}
+  - {method: bridge_grpo, label: N80, overrides: {bridge: {n_steps: 80}}}
+  - {method: bridge_grpo, label: N160, overrides: {bridge: {n_steps: 160}}}
+  - {method: doob_euler, label: N20, overrides: {bridge: {n_steps: 20}}}
+  - {method: doob_euler, label: N40}
+  - {method: doob_euler, label: N80, overrides: {bridge: {n_steps: 80}}}
+  - {method: doob_euler, label: N160, overrides: {bridge: {n_steps: 160}}}
+notes: |
+  base.pt stores the number of Euler steps. How a config override relates to the stored
+  value, the grid sizes and the PDE substeps per N are decisions for the author (see plan).

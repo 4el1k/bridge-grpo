@@ -1,0 +1,16 @@
+# Pilot 2 of the preprint (section 7, Tables 2-3): discontinuous reward, no reward gradient.
+name: 02_step_bridge_grpo
+plan: experiments/02_step_bridge_grpo/plan.md
+status: ran_in_notebooks
+provenance: Bridge_GRPO_preprint.md, section 7, Tables 2-3 (seed 42)
+bridge: tsbm_toy_8to4
+controller: mlp_64x64_zero
+reward: step_quadrant
+beta: 1.0
+train: paper_pilot
+eval: paper_pilot
+reference: [chain_tilt, pde_tilt]
+seeds: [42]
+runs:
+  - method: doob_euler
+  - method: bridge_grpo          # adjoint_matching is not run: grad R = 0 a.e. (section 3.3)

@@ -1,0 +1,6 @@
+# Smooth reward of the TSBM setup (preprint 5.2): R(x) = log p_tilt(x) / p_1(x).
+# The components have positive densities, so R is smooth despite the zero weight.
+name: smooth_tilt
+kind: log_density_ratio
+differentiable: true
+target_weights: [0.0, 0.2, 0.2, 0.6]   # lower-left, upper-left, lower-right, upper-right

@@ -1,0 +1,9 @@
+# The method of the preprint (3.2): LOO advantage on the regularised return-to-go,
+# clipped surrogate, no division by the group standard deviation.
+name: bridge_grpo
+family: policy_gradient
+trained: true
+advantage: loo                  # loo | group_mean | std_normalized
+return: regularized_rtg         # F_n = R - beta * sum_{k >= n} l_k^old; the KL is inside the return
+ppo_clip: 0.2
+state_baseline: none            # none | v_star   (V* = beta log h, experiment 07)

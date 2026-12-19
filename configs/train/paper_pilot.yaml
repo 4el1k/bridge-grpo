@@ -1,0 +1,16 @@
+# Training protocol of the preprint (section 5.3, "Параметры сравнения").
+name: paper_pilot
+provenance: Bridge_GRPO_preprint.md, section 5.3
+n_starts: 32                    # starts per iteration
+group_size: 8                   # G rollouts per start -> 256 trajectories per iteration
+iterations: 600                 # 153,600 training trajectories, 6,144,000 transitions at N = 40
+updates_per_batch: 2
+optimizer:
+  name: adam
+  lr: 0.001
+grad_norm_clip: 1.0
+common_random_numbers: true     # same initial weights; aligned starts and noises for AM / GRPO
+device: cpu
+torch_threads: 1
+reproducibility:
+  determinism: stochastic       # class used by `python -m bridge_grpo validate` by default

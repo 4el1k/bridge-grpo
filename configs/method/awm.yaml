@@ -1,0 +1,6 @@
+# PLANNED baseline: a config but no implementation yet (registry status: planned).
+# Advantage Weighted Matching: the flow-matching loss reweighted by the advantage.
+name: awm
+family: forward_matching
+trained: true
+ref: arXiv:2509.25050            # Xue et al., Advantage Weighted Matching (ICML 2026)
