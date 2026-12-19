@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umbrella RL для Bridge-GRPO</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14100e);--soft:light-dark(#f6f3f1,#1e1815);--ink:light-dark(#17120f,#f4eeea);
+--mute:light-dark(#665c56,#b3a69e);--line:light-dark(#e3dcd7,#3a302b);--quiet:light-dark(#b5aaa3,#6f625b);
+--hot:light-dark(#e8400f,#ff5a2b);--hero:light-dark(#d63a0c,#b5310a);--link:light-dark(#b93208,#ff8a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Helvetica Neue",Helvetica,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1160px;margin:0 auto}
+.soft{background:var(--soft)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,58px);font-weight:800}
+h2{font-size:clamp(27px,3.4vw,40px);font-weight:800;max-width:22em}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+p{margin:14px 0 0;max-width:66ch}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:4px}
+small,.note{font-size:14px;line-height:1.45;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start;margin-top:28px}
+.hero{background:var(--hero);color:#fff}
+.hero .two{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;margin-top:0}
+.hero p{font-size:19px}.hero .meta{font-size:15px;margin:0 0 18px}.hero .note{color:#fff}
+.batch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,.9vw,12px);max-width:520px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px;border-radius:9px}
+.g i{aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.3)}
+.g.on{background:#fff}.g.on i{background:#d9cdc6}.g.on i.hit{background:#d63a0c}
+nav{border-bottom:1px solid var(--line);overflow-x:auto}
+nav div{display:flex;gap:26px;padding:0 max(5vw,16px);max-width:calc(1160px + 10vw);margin:0 auto}
+nav a{flex:none;padding:14px 0;font-size:15px;color:var(--ink);text-decoration:none}nav a:hover{text-decoration:underline}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:32px}
+.facts b{display:block;font-size:clamp(44px,6vw,72px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.facts p{margin-top:12px}
+figure{margin:0}figcaption{font-weight:700;margin-bottom:4px}
+svg{display:block;width:100%;height:auto;overflow:visible;font:13px/1 "Helvetica Neue",Helvetica,"Segoe UI",Roboto,Arial,sans-serif}
+svg text{fill:var(--mute)}svg .k{fill:var(--ink);font-weight:700}
+.eq{overflow-x:auto;overflow-y:hidden;padding:14px 0;margin-top:8px}
+math{font-size:1.12em}.eq math{margin:0;text-align:left;display:inline-block}
+.wrap{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{margin-top:16px}summary{cursor:pointer;color:var(--link);font-size:15px;padding:8px 0}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.6em;gap:12px;align-items:center;padding:7px 0;font-size:15px;border-radius:6px}
+.row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:18px;position:relative}.bar i{position:absolute;top:0;bottom:0;left:0;background:var(--quiet);border-radius:0 4px 4px 0}
+.bar i.h{background:var(--hot)}.bar i.a{background:var(--ink)}
+.dv i{border-radius:0 4px 4px 0}.dv i.neg{border-radius:4px 0 0 4px}
+.dv::before{content:"";position:absolute;left:var(--z);top:-7px;bottom:-7px;width:1px;background:var(--mute)}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin-top:18px}
+label{display:block;font-size:15px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border:1px solid var(--quiet);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.outs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.outs b{display:block;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.outs span{font-size:14px;line-height:1.35;color:var(--mute);display:block;margin-top:4px}
+.mx td,.mx th{padding:14px 12px 14px 0}.dots{display:flex;gap:6px}.dots i{width:13px;height:13px;border-radius:50%;background:var(--quiet)}
+.dots.h i{background:var(--hot)}.dots.a i{background:var(--ink)}
+ol,ul{margin:16px 0 0;padding-left:1.3em;max-width:66ch}li{margin:8px 0;padding-left:.3em}li::marker{color:var(--mute)}
+pre{margin:14px 0 0;padding:16px 18px;background:var(--soft);border-radius:8px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.soft pre{background:var(--bg)}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:9px 12px;border-radius:7px;font-size:14px;line-height:1.4;max-width:270px;opacity:0;white-space:pre-line}
+#tip.on{opacity:1}
+footer{border-top:1px solid var(--line)}
+@media(max-width:820px){.two,.hero .two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr);gap:26px}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.6em}.row .bar{grid-column:1/-1;grid-row:2}.ctl{grid-template-columns:minmax(0,1fr)}.outs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack td.n{display:flow-root;border:0;padding:3px 0 3px 10em;text-align:left;white-space:normal}.stack td::before{content:attr(data-l);float:left;width:9.6em;margin-left:-10.7em;color:var(--mute);font-size:14px}
+.mx,.mx td,.mx th{font-size:13px}.mx td,.mx th{padding-right:8px}.dots{gap:3px}.dots i{width:9px;height:9px}}
+@media print{nav,.ctl input,.btns{display:none}.hero,.bar,.dots{print-color-adjust:exact;-webkit-print-color-adjust:exact}pre{white-space:pre-wrap}th.n{white-space:normal}}
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#ffffff;--soft:#f6f3f1;--ink:#17120f;--mute:#665c56;--line:#e3dcd7;--quiet:#b5aaa3;--hot:#e8400f;--hero:#d63a0c;--link:#b93208}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="in two">
+<div>
+<p class="meta">Отчёт для соавторов, 19&nbsp;декабря 2026&nbsp;г. Пилот на одном раннем checkpoint, seed 42.</p>
+<h1>93 группы из 100 не сообщают GRPO о&nbsp;редкой цели</h1>
+<p>Группа полезна, когда её траектории получают разную награду. При маленьком диске почти все группы промахиваются целиком. Внутри такой группы сравнивать нечего.</p>
+<p>Проверяем, поможет ли временный бонус за энтропию состояний. Он награждает траектории за места, где политика бывает редко. Идея взята из Umbrella RL. Эксперимент 09 спланирован, но ещё не запускался.</p>
+</div>
+<figure>
+<div class="batch" id="batch" role="img" aria-label="Схема батча: 32 группы по 8 траекторий, из них 2 группы с попаданием"></div>
+<p class="note">Схема одного батча: 32 группы по 8 траекторий. В среднем только в 2,2 группы награда различается. Красная точка — попадание в диск.</p>
+</figure>
+</div></header>
+<nav aria-label="Разделы"><div>
+<a href="#main">Главное</a><a href="#task">Задача</a><a href="#signal">Сигнал</a><a href="#limit">Предел политики</a><a href="#pilot">Пилот 08</a><a href="#plan">План 09</a><a href="#read">Решения</a><a href="#repro">Воспроизведение</a>
+</div></nav>
+<main>
+<noscript><p class="band">Графики и таблицы строит JavaScript. Включите его или откройте <a href="https://github.com/4el1k/bridge-grpo/blob/umbrella-rl-2d/Umbrella_RL_2D.md">записку</a>: там есть основные числа.</p></noscript>
+<section class="band" id="main"><div class="in">
+<h2>Бонус пока не доказал пользу, а прежний эталон недостижим</h2>
+<div class="facts">
+<div><b>93%</b><p>групп исходной политики не содержат ни одного попадания. Терминальная часть их advantage равна нулю.</p></div>
+<div><b>23%</b><p>пути от исходной политики до эталона <i>J</i>* прошёл сеточный пилот без бонуса. В модельной задаче лучшая гауссовская политика проходит 18%. Задачи разные, сравнивать можно только порядок величины. <i>J</i>* для такой политики — верхняя граница, а не цель.</p></div>
+<div><b>−0,012</b><p>так постоянный бонус изменил исходный <i>J</i> на редком диске. <i>J</i> — награда минус цена управления. Энтропия состояний при этом выросла.</p></div>
+</div>
+</div></section>
+
+<section class="band soft" id="task"><div class="in">
+<h2>Мост ведёт восемь облаков в четыре, а награда ждёт в маленьком диске</h2>
+<div class="two">
+<figure><svg id="map" viewBox="-4.5 -4.5 9 9" role="img" aria-label="Восемь исходных мод на окружности радиуса 3,2, четыре целевые моды и диск радиуса 0,22 в верхней правой моде"></svg>
+<p class="note">Размеры облаков (1σ и 2σ), радиусы и диск даны в одном масштабе. Угловое положение исходных мод и круглая форма целевых — схема.</p></figure>
+<div>
+<p style="margin-top:0">Замороженный мост переносит смесь восьми гауссиан в четыре моды за <i>N</i> = 40 шагов. Политика добавляет к каждому шагу сдвиг. Случайный шум шага остаётся прежним.</p>
+<p>Основная награда бинарная: <i>c</i> = 5 внутри диска радиуса 0,22 и ноль снаружи. Диск лежит в центре верхней правой моды. Исходная политика — это мост без сдвига. В диск попадает в среднем 1% её траекторий.</p>
+<p>Для контроля есть вторая награда, квадранты. Она равна +1 в верхнем правом квадранте, −1 в нижнем левом и нулю в остальных. Она разрывна, но не редкая.</p>
+<p>Методы сравниваем по исходному функционалу. Он вычитает из награды цену отклонения от моста:</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi mathvariant="normal">E</mi><mrow><msub><mi>Q</mi><mi>&#x003B8;</mi></msub></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mi>R</mi><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mi>N</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mfrac><mrow><mi>&#x003B2;</mi><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>n</mi><mo>&#x0003D;</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>u</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mi>n</mi></msub><mo>&#x0002C;</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">&#x00029;</mo><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo stretchy="true" fence="true" form="postfix">]</mo></mrow></mrow></math></div>
+<p>Здесь <i>h</i> = 1/<i>N</i> — длина шага, <i>h·u<sub>θ</sub></i> — сдвиг политики, <i>β</i> = 1 — вес цены. Бонус за энтропию в это сравнение не входит.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="signal"><div class="in">
+<h2>Сигнал есть только в группах с разной наградой</h2>
+<p>Из каждого старта выходит <i>G</i> траекторий. Если все промахнулись или все попали, терминальный advantage равен нулю. Доля полезных групп:</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>q</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msub><mi mathvariant="normal">E</mi><mrow><msub><mi>X</mi><mn>0</mn></msub></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo><msup><mo stretchy="false">&#x00029;</mo><mi>G</mi></msup><mo>&#x02212;</mo><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mn>0</mn></msub><msup><mo stretchy="false">&#x00029;</mo><mi>G</mi></msup><mo stretchy="true" fence="true" form="postfix">]</mo></mrow></mrow></math></div>
+<div class="two" style="margin-top:12px">
+<div>
+<h3>Посчитайте для своей цели</h3>
+<div class="ctl">
+<label for="p">Вероятность попадания <b id="po" aria-hidden="true"></b><input id="p" type="range" min="-4" max="-0.3" step="0.01" value="-2"></label>
+<label for="g">Траекторий в группе <b id="go" aria-hidden="true"></b><input id="g" type="range" min="2" max="32" step="1" value="8"></label>
+</div>
+<div class="btns"><button type="button" id="b1" data-p="-2">1%, диск пилота</button><button type="button" id="b2" data-p="-4">0,01%, диск для поиска</button></div>
+<div class="outs" aria-live="polite" aria-atomic="true"><div><b id="o1"></b><span>групп с разной наградой</span></div><div><b id="o2"></b><span>батчей с такой группой, по 32 группы в батче</span></div><div><b id="o3"></b><span>таких групп за 600 итераций</span></div></div>
+<p class="note">Расчёт считает вероятность одинаковой для всех стартов, а политику — неизменной. В пилоте средняя вероятность равна 0,97%. Для неё этот расчёт даёт 7,5%. Но вероятность зависит от старта, поэтому полезных групп меньше: 6,9%.</p>
+</div>
+<figure><figcaption>Доля групп с разной наградой</figcaption><svg id="mix" role="img" aria-label="Доля полезных групп растёт с вероятностью попадания"></svg></figure>
+</div>
+<p><b>Вывод для плана.</b> На диске пилота полезная группа есть примерно в 90% батчей, а за обучение их набирается около 1300. Такой диск проверяет скорость обучения. Для проверки поиска нужна цель примерно в сто раз реже.</p>
+</div></section>
+
+<section class="band soft" id="limit"><div class="in">
+<h2>При 40 шагах гауссовская политика не может дойти до <i>J</i>*</h2>
+<div class="two">
+<div>
+<p style="margin-top:0"><i>J</i>* — максимум по всем распределениям траекторий. Его оптимальные переходы не гауссовские. Наша политика меняет только среднее шага, а ковариация шага фиксирована. Поэтому за ту же вероятность попадания она платит больше KL, и <i>J</i>* для неё — верхняя граница.</p>
+<p>Есть и прямой потолок для вероятности попадания. Его ставит последний шаг:</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo movablelimits="true">Pr</mo><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mi>N</mi></msub><mo>&#x02208;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02264;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msup><mi>r</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>h</mi><mo stretchy="false">&#x00029;</mo></mrow></msup></mrow></math></div>
+<p>При <i>N</i> = 40 и радиусе 0,22 потолок равен 62%.</p>
+<p>Достижимый эталон — лучший результат внутри класса политик. Его даёт рекурсия Беллмана на сетке состояний:</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>W</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi mathvariant="normal">E</mi><msub><mi>V</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo>&#x0002B;</mo><msqrt><mrow><mi>h</mi></mrow></msqrt><mi>&#x003BE;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="1em" /><msub><mi>V</mi><mi>N</mi></msub><mo>&#x0003D;</mo><mi>R</mi></mrow></math></div><div class="eq" style="margin-top:0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mi>n</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mo>max</mo><mi>y</mi></msub><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msub><mi>W</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mfrac><mrow><mi>&#x003B2;</mi></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>y</mi><mo>&#x02212;</mo><mi>x</mi><mo>&#x02212;</mo><mi>h</mi><msub><mi>b</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">&#x00029;</mo><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo stretchy="true" fence="true" form="postfix">]</mo></mrow></mrow></math></div>
+<p>Здесь <i>y</i> — среднее следующего состояния, <i>b<sub>ϕ</sub></i> — drift моста, <i>ξ</i> — стандартный гауссовский шум.</p>
+<p>Для обученного моста этот расчёт ещё не написан. Он нужен до выводов о качестве оптимизации.</p>
+</div>
+<div>
+<figure><figcaption>Лучший <i>J</i> гауссовской политики в модельной задаче</figcaption><svg id="steps" role="img" tabindex="0" aria-label="Лучший J растёт с числом шагов: 0,21 при 40 шагах, 0,72 при 640, предел J* равен 0,89"></svg></figure>
+<p class="note">Модельная задача: нулевой drift, один старт, вероятность попадания 0,98%, <i>r</i> = 0,22, <i>c</i> = 5. Это не результат обученного моста.</p>
+<details><summary>Таблица значений</summary><div class="wrap"><table id="stepsT"></table></div></details>
+<h3 style="margin-top:28px">Закрытая доля разрыва до <i>J</i>*</h3>
+<div id="share"></div>
+<p class="note">Числа показывают порядок величины. Прямо сравнивать их нельзя: у пилота другой drift и разные старты.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="pilot"><div class="in">
+<h2>Постоянный бонус поднял энтропию и снизил качество</h2>
+<p>Эксперимент 08 знает всю карту наград и решает задачу на сетке. Поэтому он показывает цену бонуса, а не пользу для поиска. Ниже — разница с вариантом без бонуса.</p>
+<p>Редкое состояние не обязательно близко к цели. Этот диск лежит в центре моды, и лишний разброс может уводить траектории от него.</p>
+<div class="two">
+<figure><figcaption>Изменение интеграла энтропии</figcaption><div id="dh"></div></figure>
+<figure><figcaption>Изменение исходного <i>J</i> на сетке</figcaption><div id="dj"></div></figure>
+</div>
+<p>С затухающим бонусом <i>J</i> почти такой же, как без бонуса. Преимущества он не показал. Каждый вариант запущен один раз на одном checkpoint.</p>
+<p class="note">Интеграл энтропии — сумма энтропий состояний по всем шагам, умноженная на <i>h</i> = 1/40.</p>
+<details><summary>Все числа эксперимента 08</summary><div class="wrap"><table class="stack" id="pilotT"></table></div>
+<p class="note">Стандартная ошибка средней награды на редком диске — около 0,016. Разности <i>J</i> по Монте-Карло не больше 0,0144. Парные ошибки не посчитаны, поэтому столбец Монте-Карло не ранжирует варианты.</p></details>
+</div></section>
+
+<section class="band soft" id="plan"><div class="in">
+<h2>Эксперимент 09 проверит бонус на трёх целях при равном числе запросов</h2>
+<p>Черновая гипотеза: на диске для поиска затухающий бонус ускорит рост <i>J</i> и не снизит финальный <i>J</i>. На двух других целях выигрыша не ждём: сигнал там есть с первых итераций.</p>
+<div class="wrap" style="margin-top:28px"><table class="mx"><thead><tr><th>Цель</th><th>Без бонуса</th><th>Постоянный</th><th>Затухающий</th></tr></thead><tbody id="mx"></tbody></table></div>
+<p class="note">Точка — один запуск. Во всех ячейках одни и те же пять seed. Всего 45 запусков по 153&nbsp;600 обучающих запросов награды, вместе 6&nbsp;912&nbsp;000. Проверка и подбор параметров сюда не входят.</p>
+<p><b>Код метода ещё не написан.</b> Базовый GRPO и цикл обучения в репозитории пока заглушки. Их нужно перенести первыми.</p>
+<div class="two">
+<div>
+<h3>Как работает бонус</h3>
+<ol>
+<li>Собрать батч: 32 старта по 8 траекторий. Запросить награду один раз на каждую конечную точку.</li>
+<li>Записать долю групп с разной наградой. Сделать это до любых поправок.</li>
+<li>Собрать опорные траектории той же политики из новых стартов, черновое число — 256. Награду на них не запрашивать.</li>
+<li>Оценить по ним плотность состояний на каждом шаге. Метод — ядерная оценка (KDE).</li>
+<li>Добавить к return-to-go бонус за будущие редкие состояния и вычесть групповой baseline.</li>
+<li>Обновить политику прежним clipped loss.</li>
+</ol>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>G</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mi>n</mi></mrow><mi>U</mi></msubsup><mo>&#x0003D;</mo><msubsup><mi>G</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mi>n</mi></mrow><mn>0</mn></msubsup><mo>&#x02212;</mo><msub><mi>&#x003B1;</mi><mi>m</mi></msub><mi>h</mi><munderover><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow><mrow><mi>N</mi><mo>&#x02212;</mo><mn>1</mn></mrow></munderover><mi>log</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mover accent="true"><mrow><mi>p</mi></mrow><mo>&#x0005E;</mo></mover><mrow><mi>k</mi><mo>&#x0002C;</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x003F5;</mi><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>Здесь <i>G</i> с индексами — return-to-go, а не размер группы. <i>α<sub>m</sub></i> — сила бонуса на итерации <i>m</i>, <i>p̂</i> — оценка плотности, <i>ϵ</i> — малая константа.</p>
+<p>Затухающий бонус доходит до нуля на 400-й итерации из 600. Опорные траектории не тратят запросы награды. При 256 траекториях они удваивают число переходов, пока бонус включён.</p>
+</div>
+<div>
+<h3>Почему для поиска взят другой диск</h3>
+<p>Диск для поиска будет лежать вне центров мод. Если цель мала или награда за неё слабая, политика с 40 шагами редко попадёт в неё даже после идеального обучения. Доля попаданий лучшей гауссовской политики в модельной задаче при исходной вероятности 0,01%:</p>
+<div id="disc" style="margin-top:14px"></div>
+<p>Поэтому для поиска выбран диск с <i>r</i> = 0,35 и <i>c</i> = 15. На настоящем мосте эти значения ещё не проверены.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="read"><div class="in">
+<h2>Правила вывода записаны до запуска, порог ещё не выбран</h2>
+<p>Основная метрика — площадь под кривой исходного <i>J</i> по числу запросов награды. Сравниваем парные разности внутри seed.</p>
+<div class="wrap"><table class="stack"><thead><tr><th>Что увидим</th><th>Вывод или действие</th></tr></thead><tbody>
+<tr><td data-l="Что увидим">Кривая <i>J</i> выше, чем без бонуса</td><td data-l="Вывод или действие">Заявлять улучшение только по независимым seed и после проверки финального <i>J</i> с выключенным бонусом.</td></tr>
+<tr><td data-l="Что увидим">Растёт энтропия, но не доля полезных групп</td><td data-l="Вывод или действие">Бонус не приводит траектории в целевую область.</td></tr>
+<tr><td data-l="Что увидим">Растёт доля полезных групп, но не кривая <i>J</i></td><td data-l="Вывод или действие">Проверить цену KL и вклад бонуса в градиент.</td></tr>
+<tr><td data-l="Что увидим">Кривая <i>J</i> лучше по числу запросов, но не по времени</td><td data-l="Вывод или действие">Сообщить экономию запросов и отдельно затраты времени.</td></tr>
+</tbody></table></div>
+<div class="two">
+<div><h3>Что решить до запуска</h3>
+<ul>
+<li>Выбрать центр диска для поиска на замороженном мосте.</li>
+<li>Посчитать достижимый эталон для обученного моста.</li>
+<li>Подобрать силу бонуса и ширину ядра на отдельных seed.</li>
+<li>Утвердить число опорных траекторий.</li>
+<li>Задать допустимое снижение финального <i>J</i>.</li>
+<li>Согласовать ветку с локальным патчем 08.</li>
+</ul></div>
+<div><h3>Ограничения и открытые вопросы</h3>
+<ul>
+<li>Все числа пилота получены на одном checkpoint с одним seed.</li>
+<li>Сетка искажает площадь диска: +5,2%, +1,8% и −2,0% для 120, 200 и 320 ячеек на ось.</li>
+<li>Время оценки плотности не измерено.</li>
+<li>Польза бонуса и новизна метода остаются открытыми вопросами.</li>
+</ul></div></div>
+</div></section>
+
+<section class="band soft" id="repro"><div class="in">
+<h2>Модельные числа можно пересчитать двумя командами</h2>
+<pre><code>uv run python scripts/gaussian_class_toy.py --n-steps 10 20 40 80 160 320 640
+uv run python scripts/gaussian_class_toy.py --n-steps 40 --radius 0.22 0.35 --success-reward 10 15 --p-base 1e-4</code></pre>
+<p>Числа пилота взяты из записки. Они получены локальным патчем 08 и checkpoint, которых нет в репозитории.</p>
+<p><a href="https://github.com/4el1k/bridge-grpo/blob/umbrella-rl-2d/Umbrella_RL_2D.md">Полная записка с выводом формул</a><br><a href="https://github.com/4el1k/bridge-grpo/blob/umbrella-rl-2d/experiments/09_umbrella_grpo_rare/plan.md">План эксперимента 09</a><br><a href="https://github.com/4el1k/bridge-grpo/blob/umbrella-rl-2d/configs/experiment/09_umbrella_grpo_rare.yaml">Матрица запусков</a><br><a href="https://arxiv.org/abs/2411.14117">Umbrella Reinforcement Learning, Nuzhin и Brilliantov</a></p>
+</div></section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const ru=(x,d)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const pct=x=>{const v=x*100;return ru(v,v>=99.95||v===0?0:v>=10?0:v>=1?1:v>=.1?2:3)+'%'};
+const sgn=(x,d)=>(x>0?'+':'')+ru(x,d);
+const el=(p,t,a,s)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.append(e);return e};
+const tip=$('tip'),show=(x,y,s)=>{if(tip.textContent!==s)tip.textContent=s;tip.className='on';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+'px';tip.style.top=(y-h-12<8?y+16:y-h-12)+'px'},hide=()=>{tip.className='';tip.textContent=''};
+const hover=(e,s)=>{e.tabIndex=0;e.addEventListener('pointermove',v=>show(v.clientX,v.clientY,s));e.addEventListener('pointerleave',hide);e.addEventListener('focus',()=>{const r=e.getBoundingClientRect();show(r.left+r.width/2,r.top,s)});e.addEventListener('blur',hide)};
+addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+
+const hits={9:5,22:2};
+$('batch').innerHTML=Array.from({length:32},(_,i)=>`<div class="g${i in hits?' on':''}">${Array.from({length:8},(_,j)=>`<i${hits[i]===j?' class="hit"':''}></i>`).join('')}</div>`).join('');
+
+const map=$('map');
+for(let k=0;k<8;k++){const a=k*Math.PI/4,x=3.2*Math.cos(a),y=3.2*Math.sin(a);for(const s of[.8,.4])el(map,'circle',{cx:x,cy:y,r:s,fill:'var(--quiet)',opacity:s>.5?.22:.45})}
+for(const x of[-1.4,1.4])for(const y of[-1.4,1.4])for(const s of[1.1,.55])el(map,'circle',{cx:x,cy:y,r:s,fill:'var(--ink)',opacity:s>1?.1:.2});
+el(map,'circle',{cx:1.4,cy:-1.4,r:.22,fill:'var(--hot)'});
+const lab=(x,y,s,c)=>el(map,'text',{x,y,'font-size':.3,'text-anchor':'middle',class:c||''},s);
+lab(0,-4.2,'8 исходных мод');lab(0,.1,'4 целевые моды');lab(1.4,-.84,'диск, r = 0,22','k');
+
+const mix=(p,G)=>1-(1-p)**G-p**G;
+const frame=(svg,H)=>{const W=Math.max(280,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.replaceChildren();return W};
+const drawMix=()=>{const lp=+$('p').value,G=+$('g').value,p=10**lp,q=mix(p,G),b=1-(1-q)**32;
+$('po').textContent=pct(p);$('p').setAttribute('aria-valuetext',pct(p));$('go').textContent=G;$('o1').textContent=pct(q);$('o2').textContent=pct(b);$('o3').textContent=ru(Math.round(19200*q),0);
+for(const id of['b1','b2'])$(id).setAttribute('aria-pressed',Math.abs(+$(id).dataset.p-lp)<.005&&G===8);
+const s=$('mix'),H=300,W=frame(s,H),L=46,R=12,T=14,B=44,x=v=>L+(v+4)/3.7*(W-L-R),y=v=>T+(1-v)*(H-T-B);
+for(const v of[0,.25,.5,.75,1]){el(s,'line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)'});el(s,'text',{x:L-8,y:y(v)+4,'text-anchor':'end'},v*100+'%')}
+for(const[v,t]of[[-4,'0,01%'],[-3,'0,1%'],[-2,'1%'],[-1,'10%']])el(s,'text',{x:x(v),y:H-B+20,'text-anchor':v===-4?'start':'middle'},t);
+el(s,'text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle'},'вероятность попадания одной траектории');
+let d='';for(let v=-4;v<=-.3;v+=.02)d+=(d?'L':'M')+x(v).toFixed(1)+' '+y(mix(10**v,G)).toFixed(1);
+el(s,'path',{d,fill:'none',stroke:'var(--hot)','stroke-width':2,'stroke-linejoin':'round'});
+el(s,'line',{x1:x(lp),x2:x(lp),y1:y(q),y2:y(0),stroke:'var(--mute)'});
+el(s,'circle',{cx:x(lp),cy:y(q),r:6,fill:'var(--hot)',stroke:'var(--bg)','stroke-width':2});
+el(s,'text',{x:x(lp)+(lp<-3.4?0:-8),y:Math.max(T+12,y(q)-12),'text-anchor':lp<-3.4?'start':'end',class:'k'},pct(q));
+s.onpointermove=e=>{const r=s.getBoundingClientRect(),v=Math.max(-4,Math.min(-.3,(e.clientX-r.left-L)/(W-L-R)*3.7-4));show(e.clientX,e.clientY,`${pct(mix(10**v,G))} групп с разной наградой\nпопадание: ${pct(10**v)}`)};s.onpointerleave=hide};
+$('p').oninput=$('g').oninput=drawMix;
+for(const id of['b1','b2'])$(id).onclick=()=>{$('p').value=$(id).dataset.p;$('g').value=8;drawMix()};
+
+const S=[[10,.0764,.032,.0227],[20,.1140,.077,.0448],[40,.2051,.1848,.1095],[80,.3697,.380,.2404],[160,.5293,.568,.3646],[320,.6392,.698,.4412],[640,.7152,.789,.4909]];
+let cur=-1;
+const drawSteps=()=>{const s=$('steps'),H=330,W=frame(s,H),L=38,R=20,T=14,B=46,x=i=>L+14+i/6*(W-L-R-14),y=v=>T+(1-v)*(H-T-B);
+for(const v of[0,.25,.5,.75,1]){el(s,'line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)'});el(s,'text',{x:L-8,y:y(v)+4,'text-anchor':'end'},ru(v,v%.5?2:1))}
+S.forEach((r,i)=>el(s,'text',{x:x(i),y:H-B+20,'text-anchor':'middle',class:r[0]===40?'k':''},r[0]));
+el(s,'text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle'},'число шагов N');
+for(const[v,t]of[[.8939,'предел J* = 0,89'],[.049,'без управления 0,05']]){el(s,'line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--mute)','stroke-width':1.5,'stroke-dasharray':'6 4'});v>.5?el(s,'text',{x:L+6,y:y(v)+18},t):el(s,'text',{x:W-R,y:y(v)-8,'text-anchor':'end'},t)}
+const c=el(s,'line',{y1:T,y2:H-B,stroke:'var(--mute)',opacity:0});
+el(s,'path',{d:S.map((r,i)=>(i?'L':'M')+x(i)+' '+y(r[1])).join(''),fill:'none',stroke:'var(--hot)','stroke-width':2,'stroke-linejoin':'round'});
+S.forEach((r,i)=>el(s,'circle',{cx:x(i),cy:y(r[1]),r:r[0]===40?7:4.5,fill:'var(--hot)',stroke:'var(--soft)','stroke-width':2}));
+el(s,'text',{x:x(2)-4,y:y(.2051)-14,'text-anchor':'end',class:'k'},'N = 40: 0,21');el(s,'text',{x:x(6)+4,y:y(.7152)+24,'text-anchor':'end',class:'k'},'0,72');
+const at=(i,X,Y)=>{cur=i;const r=S[i];c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('opacity',1);show(X,Y,`J = ${ru(r[1],2)} при N = ${r[0]}\nзакрыто до J*: ${ru(r[2]*100,0)}%\nпопадания: ${ru(r[3]*100,0)}%\nпредел J* = 0,89`)},off=()=>{cur=-1;c.setAttribute('opacity',0);hide()};
+const key=i=>{const b=s.getBoundingClientRect();at(i,b.left+x(i),b.top+y(S[i][1]))};
+s.onpointermove=e=>{const b=s.getBoundingClientRect();at(Math.max(0,Math.min(6,Math.round((e.clientX-b.left-L-14)/(W-L-R-14)*6))),e.clientX,e.clientY)};
+s.onpointerleave=s.onblur=off;s.onfocus=()=>{if(cur<0)key(2)};
+s.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();key(Math.max(0,Math.min(6,(cur<0?2:cur)+d)))}}};
+$('stepsT').innerHTML='<thead><tr><th class="n">N</th><th class="n">J</th><th class="n">Закрыто</th><th class="n">Попадания</th></tr></thead><tbody>'+S.map(r=>`<tr><td class="n">${r[0]}</td><td class="n">${ru(r[1],2)}</td><td class="n">${ru(r[2]*100,0)}%</td><td class="n">${ru(r[3]*100,0)}%</td></tr>`).join('')+'</tbody>';
+
+const bars=(id,rows,max)=>{$(id).innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><div class="bar"><i class="${r[2]?'h':''}" style="width:${r[1]/max*100}%"></i></div><span class="v">${ru(r[1],0)}%</span></div>`).join('');[...$(id).children].forEach((e,i)=>hover(e,rows[i][3]))};
+bars('share',[['Пилот без бонуса',23,0,'23% разрыва\nJ: 0,049 → 0,163, эталон 0,542'],['Лучшая гауссовская политика, модельная задача',18,1,'18% разрыва\nJ: 0,049 → 0,205, эталон 0,894']],100);
+bars('disc',[['r = 0,22, c = 10',2,0,'2% попаданий\nJ = 0,04 из 1,16'],['r = 0,22, c = 15',27,0,'27% попаданий\nJ = 0,58 из 5,79'],['r = 0,35, c = 10',22,0,'22% попаданий\nJ = 0,28 из 1,16'],['r = 0,35, c = 15',86,1,'86% попаданий\nJ = 3,37 из 5,79']],100);
+
+const P=[['Редкий диск','Без бонуса',.16275,3.5600,.17375,'6,87%',11],['Редкий диск','Постоянный',.15105,3.6249,.15932,'6,35%',9],['Редкий диск','Затухающий',.16244,3.5738,.17341,'6,95%',0],['Квадранты','Без бонуса',.08517,3.5912,.07384,'—',5],['Квадранты','Постоянный',.07471,3.6519,.06367,'—',0],['Квадранты','Затухающий',.08517,3.5913,.07383,'—',0]];
+const hd=['Награда','Бонус','J на сетке','Интеграл энтропии','J, Монте-Карло','Попадания','Отклонено шагов из 24'];
+$('pilotT').innerHTML='<thead><tr>'+hd.map((h,i)=>`<th${i>1?' class="n"':''}>${h}</th>`).join('')+'</tr></thead><tbody>'+P.map(r=>'<tr>'+[r[0],r[1],ru(r[2],5),ru(r[3],4),ru(r[4],5),r[5],r[6]].map((v,i)=>`<td data-l="${hd[i]}"${i>1?' class="n"':''}>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+const diff=(id,c,dg,z,span)=>{const rows=[1,2,4,5].map(i=>[P[i],P[i][c]-P[i<3?0:3][c]]);$(id).innerHTML=rows.map(([r,v])=>{const w=Math.abs(v)/span*100;return`<div class="row"><span>${r[0]}, ${r[1].toLowerCase()}</span><div class="bar dv" style="--z:${z}%"><i class="${r[1]==='Постоянный'?'h':'a'}${v<0?' neg':''}" style="left:${v<0?z-w:z}%;width:${w}%"></i></div><span class="v">${Math.abs(v)<5e-6?'0':sgn(v,dg)}</span></div>`}).join('');[...$(id).children].forEach((e,i)=>hover(e,`${sgn(rows[i][1],dg)} к варианту без бонуса\n${ru(P[i<2?0:3][c],dg)} → ${ru(rows[i][0][c],dg)}`))};
+diff('dh',3,4,0,.07);diff('dj',2,4,100,.0125);
+
+$('mx').innerHTML=[['Квадранты','контроль, цель не редкая'],['Редкий диск, 1%','скорость обучения'],['Диск для поиска, 0,01%','обнаружение цели']].map(t=>`<tr><td><b>${t[0]}</b><br><small>${t[1]}</small></td>${['','h','a'].map(h=>`<td><div class="dots ${h}" role="img" aria-label="5 запусков">${'<i></i>'.repeat(5)}</div></td>`).join('')}</tr>`).join('');
+
+const D=document.querySelectorAll('details');addEventListener('beforeprint',()=>D.forEach(d=>{d.was=d.open;d.open=true}));addEventListener('afterprint',()=>D.forEach(d=>{d.open=d.was}));
+const draw=()=>{drawMix();drawSteps()},ro=new ResizeObserver(draw);ro.observe($('mix'));ro.observe($('steps'));draw();
+}
+</script>
+</body>
+</html>

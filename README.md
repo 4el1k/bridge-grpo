@@ -21,6 +21,7 @@ experiments/            план ARS code_plan_v1 + результаты на к
 scripts/summarize.py    таблица метрик эксперимента
 scripts/gaussian_class_toy.py   оптимум гауссовских политик на модельной задаче без drift
 tests/                  unittest, torch не нужен
+docs/umbrella_rl_2d.html  отчёт по записке Umbrella RL, открывается в браузере без сети
 notebooks/ data/ figures/
 pyproject.toml, uv.lock зависимости (uv)
 ```
